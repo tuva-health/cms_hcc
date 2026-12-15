@@ -178,26 +178,28 @@ unit_tests:
       - input: ref('cms_hcc__patient_risk_factors_monthly')
         format: sql
         rows: |
+          {% set string_type = 'string' if target.type in ['bigquery', 'databricks'] else 'varchar' %}
           {% set bool_false = 'cast(0 as bit)' if target.type in ['fabric', 'sqlserver'] else 'false' %}
           select
-              'RA_SEED_DRIVEN' as person_id
-            , 'medicare' as payer
-            , 'source-a' as data_source
-            , 'Disease' as factor_type
+              cast('RA_SEED_DRIVEN' as {{ string_type }}) as person_id
+            , cast('medicare' as {{ string_type }}) as payer
+            , cast('source-a' as {{ string_type }}) as data_source
+            , cast('Disease' as {{ string_type }}) as factor_type
             , 2.000 as coefficient
-            , 'CNA' as risk_model_code
-            , 'Continuing' as enrollment_status
+            , cast('CNA' as {{ string_type }}) as risk_model_code
+            , cast('Continuing' as {{ string_type }}) as enrollment_status
             , {{ bool_false }} as enrollment_status_default
             , {{ bool_false }} as orec_default
-            , 'CMS-HCC-V28' as model_version
+            , cast('CMS-HCC-V28' as {{ string_type }}) as model_version
             , 2026 as payment_year
             , cast('2025-01-01' as date) as collection_start_date
             , cast('2025-12-31' as date) as collection_end_date
       - input: ref('cms_hcc__adjustment_rates')
         format: sql
         rows: |
+          {% set string_type = 'string' if target.type in ['bigquery', 'databricks'] else 'varchar' %}
           select
-              'CMS-HCC-V28' as model_version
+              cast('CMS-HCC-V28' as {{ string_type }}) as model_version
             , 2026 as payment_year
             , 2.000 as normalization_factor
             , 0.100 as ma_coding_pattern_adjustment
@@ -205,8 +207,12 @@ unit_tests:
       - input: ref('cms_hcc__stg_core__member_month')
         format: sql
         rows: |
-          select 'RA_SEED_DRIVEN' as person_id, 'medicare' as payer,
-              'source-a' as data_source, '202601' as year_month
+          {% set string_type = 'string' if target.type in ['bigquery', 'databricks'] else 'varchar' %}
+          select
+              cast('RA_SEED_DRIVEN' as {{ string_type }}) as person_id
+            , cast('medicare' as {{ string_type }}) as payer
+            , cast('source-a' as {{ string_type }}) as data_source
+            , cast('202601' as {{ string_type }}) as year_month
     expect:
       format: sql
       rows: |
